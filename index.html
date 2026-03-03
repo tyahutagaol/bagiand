@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bagian D</title>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+height:100vh;
+overflow:hidden;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(-45deg,#0077b6,#00b4d8,#48cae4,#90e0ef);
+background-size:400% 400%;
+animation:oceanMove 18s ease infinite;
+}
+
+@keyframes oceanMove{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+/* DASAR LAUT */
+.seafloor{
+position:absolute;
+bottom:0;
+width:100%;
+height:120px;
+background:linear-gradient(#d4a373,#b08968);
+}
+
+/* KARANG */
+.coral{
+position:absolute;
+bottom:70px;
+font-size:60px;
+animation:sway 4s ease-in-out infinite;
+}
+.c1{left:5%;}
+.c2{left:85%;animation-duration:6s;}
+
+@keyframes sway{
+0%{transform:rotate(-3deg);}
+50%{transform:rotate(3deg);}
+100%{transform:rotate(-3deg);}
+}
+
+/* IKAN */
+.fish{
+position:absolute;
+font-size:45px;
+animation:swim linear infinite;
+}
+@keyframes swim{
+0%{left:-10%;}
+100%{left:110%;}
+}
+
+/* IKAN BALIK ARAH */
+.fishReverse{
+position:absolute;
+font-size:45px;
+animation:swimBack linear infinite;
+}
+@keyframes swimBack{
+0%{right:-10%;}
+100%{right:110%;}
+}
+
+/* GURITA */
+.octopus{
+position:absolute;
+bottom:90px;
+left:45%;
+font-size:70px;
+animation:float 5s ease-in-out infinite;
+}
+@keyframes float{
+0%{transform:translateY(0);}
+50%{transform:translateY(-15px);}
+100%{transform:translateY(0);}
+}
+
+/* GELEMBUNG */
+.bubble{
+position:absolute;
+bottom:-50px;
+font-size:18px;
+animation:rise linear infinite;
+opacity:.6;
+}
+@keyframes rise{
+0%{transform:translateY(0);}
+100%{transform:translateY(-110vh);}
+}
+
+/* CARD */
+.card{
+background:rgba(255,255,255,0.95);
+padding:30px;
+border-radius:25px;
+width:460px;
+text-align:center;
+box-shadow:0 15px 50px rgba(0,0,0,.25);
+z-index:10;
+}
+
+.card h2,.card h3{color:#005f73;margin-bottom:15px;}
+
+/* PROGRESS BAR */
+.progress{
+width:100%;
+height:10px;
+background:#ddd;
+border-radius:20px;
+margin-bottom:15px;
+overflow:hidden;
+}
+.progress-bar{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#00b4d8,#0077b6);
+transition:.4s;
+}
+
+/* OPTION */
+.option{
+background:linear-gradient(135deg,#90e0ef,#48cae4);
+color:#003049;
+margin:10px;
+padding:14px;
+border-radius:15px;
+cursor:pointer;
+transition:.3s;
+font-weight:600;
+}
+.option:hover{transform:scale(1.05);}
+
+button{
+padding:10px 25px;
+border:none;
+border-radius:20px;
+background:linear-gradient(135deg,#00b4d8,#0077b6);
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+.nextBtn{display:none;margin-top:15px;}
+
+.leaderboard{
+position:fixed;
+right:15px;
+top:15px;
+background:rgba(255,255,255,0.9);
+padding:15px;
+border-radius:20px;
+width:220px;
+font-size:14px;
+}
+ol{padding-left:18px;}
+</style>
+</head>
+
+<body>
+
+<div class="seafloor"></div>
+<div class="coral c1">🪸</div>
+<div class="coral c2">🪸</div>
+<div class="octopus">🐙</div>
+
+<div class="fish" style="top:120px;animation-duration:18s;">🐠</div>
+<div class="fish" style="top:200px;animation-duration:25s;">🐟</div>
+<div class="fishReverse" style="top:260px;animation-duration:20s;">🐡</div>
+
+<div class="leaderboard">
+<b>🏆 Leaderboard</b>
+<ol id="leaderboardList"></ol>
+</div>
+
+<div class="card" id="loginBox">
+<h2>🌊 Sifat Zat dan Hubungannya dengan Partikel Penyusun dan Strukturnya</h2>
+<input id="nama" placeholder="Masukkan Nama Pemain" style="padding:10px;width:100%;margin-bottom:10px;border-radius:10px;border:1px solid #ccc;">
+<button onclick="login()">Mulai Petualangan</button>
+</div>
+
+<div class="card" id="quizBox" style="display:none;">
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+<h3 id="question"></h3>
+<div id="options"></div>
+<button class="nextBtn" id="nextBtn" onclick="nextQuestion()">NEXT ➜</button>
+</div>
+
+<script>
+
+/* BUBBLE */
+function createBubble(){
+let bubble=document.createElement("div");
+bubble.className="bubble";
+bubble.innerHTML="🫧";
+bubble.style.left=Math.random()*100+"%";
+bubble.style.animationDuration=(4+Math.random()*4)+"s";
+document.body.appendChild(bubble);
+setTimeout(()=>bubble.remove(),8000);
+}
+setInterval(createBubble,400);
+
+const quiz=[
+{q:"Ketika gula dilarutkan dalam air panas, proses pelarutan terjadi lebih cepat dibandingkan air dingin. Hal ini terjadi karena …",
+o:[
+"Partikel gula membesar saat dipanaskan",
+"Jarak antarpartikel air menjadi tetap",
+"Gerak partikel air lebih cepat sehingga tumbukan meningkat",
+"Gula berubah menjadi zat baru"
+],
+a:2},
+
+{q:"Perubahan wujud air dari cair menjadi uap menunjukkan bahwa …",
+o:[
+"Partikel air berubah menjadi partikel baru",
+"Jarak antarpartikel semakin renggang dan bergerak bebas",
+"Massa air berkurang secara permanen",
+"Gaya tarik antarpartikel semakin kuat"
+],
+a:1},
+
+{q:"Seorang siswa mengatakan bahwa benda mati tidak tersusun atas atom karena tidak hidup. Pernyataan yang tepat untuk menanggapi pendapat tersebut adalah …",
+o:[
+"Benar, hanya makhluk hidup yang memiliki atom",
+"Salah, semua benda tersusun atas partikel seperti atom dan molekul",
+"Benar, atom hanya terdapat dalam sel",
+"Salah, benda mati tersusun atas energi saja"
+],
+a:1},
+
+{q:"Logam memuai ketika dipanaskan karena …",
+o:[
+"Partikel logam bertambah jumlahnya",
+"Partikel logam bergerak lebih cepat dan jaraknya bertambah",
+"Logam berubah menjadi zat lain",
+"Gaya gravitasi meningkat"
+],
+a:1},
+
+{q:"Zat padat memiliki bentuk tetap karena …",
+o:[
+"Partikelnya tidak bergerak sama sekali",
+"Gaya tarik antarpartikel sangat lemah",
+"Partikelnya tersusun rapat dan gaya tariknya kuat",
+"Tidak memiliki partikel"
+],
+a:2},
+
+{q:"Ketika kertas dibakar menjadi abu, peristiwa tersebut menunjukkan bahwa …",
+o:[
+"Partikel kertas musnah",
+"Terjadi reaksi kimia yang menghasilkan zat baru",
+"Massa zat hilang sepenuhnya",
+"Tidak terjadi perubahan partikel"
+],
+a:1},
+
+{q:"Protein dalam tubuh tersusun atas molekul-molekul kompleks. Jika struktur protein berubah, maka yang kemungkinan terjadi adalah …",
+o:[
+"Fungsi protein tetap sama",
+"Protein berubah menjadi air",
+"Fungsi protein dapat terganggu",
+"Jumlah atom hilang"
+],
+a:2},
+
+{q:"Gas tidak memiliki bentuk tetap karena …",
+o:[
+"Partikelnya sangat besar",
+"Gaya tarik antarpartikel sangat kuat",
+"Partikelnya bergerak bebas dan berjauhan",
+"Tidak memiliki massa"
+],
+a:2},
+
+{q:"Hemoglobin dalam sel darah merah mampu mengikat oksigen karena …",
+o:[
+"Memiliki susunan partikel tertentu yang memungkinkan ikatan dengan oksigen",
+"Tidak tersusun atas atom",
+"Berbentuk padat permanen",
+"Tidak dipengaruhi struktur molekul"
+],
+a:0},
+
+{q:"Jika suatu zat memiliki partikel yang sangat rapat dan sulit bergerak, maka kemungkinan besar zat tersebut berwujud …",
+o:[
+"Gas",
+"Plasma",
+"Cair",
+"Padat"
+],
+a:3}
+];
+
+let index=0, pemain="", skor=0, lock=false;
+
+function login(){
+pemain=document.getElementById("nama").value.trim();
+if(!pemain){Swal.fire("Isi nama dulu ya 😊");return;}
+loginBox.style.display="none";
+quizBox.style.display="block";
+loadQuestion();
+}
+
+function loadQuestion(){
+lock=false;
+nextBtn.style.display="none";
+question.innerText=quiz[index].q;
+options.innerHTML="";
+quiz[index].o.forEach((opt,i)=>{
+options.innerHTML+=`<div class="option" onclick="check(this,${i})">${opt}</div>`;
+});
+updateProgress();
+}
+
+function updateProgress(){
+let percent=((index)/quiz.length)*100;
+progressBar.style.width=percent+"%";
+}
+
+function check(el,i){
+if(lock) return;
+lock=true;
+
+document.querySelectorAll(".option").forEach((e,idx)=>{
+if(idx===quiz[index].a){
+e.style.background="#2ecc71";
+e.style.color="white";
+}
+});
+
+if(i===quiz[index].a){
+skor+=20;
+
+Swal.fire({
+icon:"success",
+title:"Jawaban Benar! 🐬",
+text:"Keren! Kamu memahami konsep partikel dengan baik!",
+confirmButtonColor:"#00b4d8"
+});
+
+}else{
+el.style.background="#e63946";
+el.style.color="white";
+
+Swal.fire({
+icon:"error",
+title:"Jawaban Salah ❌",
+text:"Yuk pelajari lagi konsep partikel dengan teliti!",
+confirmButtonColor:"#e63946"
+});
+}
+
+nextBtn.style.display="inline-block";
+}
+
+function nextQuestion(){
+index++;
+if(index<quiz.length){loadQuestion();}
+else{finishGame();}
+}
+
+function finishGame(){
+let level="🐟 Beginner";
+let pesan="Terus belajar ya!";
+
+if(skor>=60){
+level="🐠 Explorer";
+pesan="Bagus! Kamu sudah memahami sebagian besar materi!";
+}
+
+if(skor>=80){
+level="🐬 Ocean Master";
+pesan="Luar biasa! Kamu benar-benar menguasai konsep partikel!";
+}
+
+Swal.fire({
+icon:"info",
+title:"🏆 Petualangan Selesai!",
+html:`
+<h2>${skor} Poin</h2>
+<p><b>${pemain}</b></p>
+<h3>${level}</h3>
+<p>${pesan}</p>
+`,
+confirmButtonText:"Main Lagi 🔄",
+confirmButtonColor:"#0077b6"
+}).then(()=>{
+location.reload();
+});
+}
+</script>
+
+</body>
+</html>
